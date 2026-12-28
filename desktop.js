@@ -22,6 +22,40 @@ window.CCT = window.CCT || {};
   };
   D.close = function () { $('desktop').classList.remove('show'); };
 
+  function clockText() {
+    var st = S();
+    var sh = st.shift || {};
+    var base = 9 * 60 + Math.floor(((Date.now() - (sh.startedAt || Date.now())) / 60000));
+    var h = Math.floor(base / 60) % 24, m = base % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  function dragify() {
+    var win = $('dwin'), bar = $('dwin-bar');
+    if (!win || !bar || bar._wired) return;
+    bar._wired = true;
+    var sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
+    bar.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      var r = win.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      win.style.inset = 'auto';
+      win.style.left = ox + 'px'; win.style.top = oy + 'px';
+      win.style.right = 'auto'; win.style.bottom = 'auto';
+      bar.style.cursor = 'grabbing';
+      e.preventDefault();
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var nx = ox + (e.clientX - sx), ny = oy + (e.clientY - sy);
+      nx = Math.max(0, Math.min(window.innerWidth - 120, nx));
+      ny = Math.max(0, Math.min(window.innerHeight - 80, ny));
+      win.style.left = nx + 'px'; win.style.top = ny + 'px';
+    });
+    window.addEventListener('pointerup', function () { dragging = false; bar.style.cursor = 'grab'; });
+  }
+
   D.render = function () {
     var apps = [
       { id: 'crm', name: 'بطاقة العميل', icon: '👤' },
@@ -44,6 +78,22 @@ window.CCT = window.CCT || {};
       })(ic[i]);
     }
     $('desk-title').textContent = (apps.filter(function (a) { return a.id === D.openApp; })[0] || {}).name || '';
+    var task = $('desk-task');
+    if (task) {
+      task.innerHTML = apps.map(function (a) {
+        return '<button class="' + (a.id === D.openApp ? 'on' : '') + '" data-task="' + a.id + '">' + a.icon + ' ' + G.esc(a.name) + '</button>';
+      }).join('');
+      var tb = task.querySelectorAll('[data-task]');
+      for (var t = 0; t < tb.length; t++) {
+        tb[t].onclick = (function (x) { return function () { D.openApp = x.getAttribute('data-task'); D.render(); }; })(tb[t]);
+      }
+    }
+    var clk = $('desk-clock');
+    if (clk) clk.textContent = clockText();
+    dragify();
+    if (!D._clockTimer) D._clockTimer = setInterval(function () {
+      var c = $('desk-clock'); if (c && $('desktop').classList.contains('show')) c.textContent = clockText();
+    }, 20000);
     $('desk-body').innerHTML = D.app(D.openApp);
     if (D.openApp === 'kb') wireKB();
     if (D.openApp === 'crm') wireCRM();

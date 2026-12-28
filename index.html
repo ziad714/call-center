@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 <div id="app">
@@ -268,27 +268,41 @@
   </section>
 
   <div id="desktop" class="desktop">
-    <div class="dtop"><span id="desk-title">السيستم</span><button id="desk-close" aria-label="اقفل">✖</button></div>
-    <div class="dicons" id="desk-icons"></div>
-    <div class="dwin"><div class="dbody" id="desk-body"></div></div>
+    <div class="dwall">
+      <div class="dicons" id="desk-icons"></div>
+    </div>
+    <div class="dwin" id="dwin">
+      <div class="dbar" id="dwin-bar">
+        <span class="dtl" id="desk-title">السيستم</span>
+        <span class="dbtns">
+          <button id="dwin-min" aria-label="صغّر">—</button>
+          <button id="desk-close" aria-label="اقفل">✖</button>
+        </span>
+      </div>
+      <div class="dbody" id="desk-body"></div>
+    </div>
+    <div class="dtask">
+      <div class="dtask-apps" id="desk-task"></div>
+      <div class="dtask-clock" id="desk-clock">09:00</div>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
   <div id="modal" class="modal"><div class="modal-box" id="modal-box"></div></div>
 </div>
-<script src="data.js?v=37"></script>
-<script src="brain.js?v=37"></script>
+<script src="data.js?v=38"></script>
+<script src="brain.js?v=38"></script>
 <script src="voice.js"></script>
 <script src="sound.js"></script>
 <script src="account.js"></script>
-<script src="desktop.js?v=37"></script>
-<script src="entry.js?v=35"></script>
-<script src="game.js?v=37"></script>
-<script src="call.js?v=37"></script>
-<script src="team.js?v=21"></script>
-<script src="qa.js?v=31"></script>
+<script src="desktop.js?v=38"></script>
+<script src="entry.js?v=36"></script>
+<script src="game.js?v=38"></script>
+<script src="call.js?v=38"></script>
+<script src="team.js?v=22"></script>
+<script src="qa.js?v=32"></script>
 <script src="career.js"></script>
-  <script src="orient.js?v=35"></script>
+  <script src="orient.js?v=36"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

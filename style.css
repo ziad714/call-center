@@ -880,3 +880,41 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* only the active screen may ever be visible, whatever an id rule says */
 .screen:not(.active){display:none !important}
 .screen.active{display:flex}
+
+/* ================= desktop as a small OS ================= */
+.desktop{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;
+  background:radial-gradient(120% 90% at 70% 10%,#12304d 0%,#0a1626 45%,#050b14 100%);
+  padding:0;overflow:hidden}
+.desktop.show{display:flex}
+.dwall{flex:1;min-height:0;position:relative;padding:10px}
+.dicons{display:grid;grid-template-columns:repeat(auto-fill,84px);gap:8px;align-content:start;justify-items:center}
+.dicon{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(12,24,40,.55);
+  border:1px solid rgba(120,190,255,.12);border-radius:12px;padding:8px 4px;width:78px;color:#cfe3f7;
+  font-family:inherit;font-size:10.5px;cursor:pointer;line-height:1.2}
+.dicon span{font-size:19px}
+.dicon.on{border-color:#25e0b0;background:rgba(37,224,176,.12)}
+.dwin{position:absolute;inset:auto 10px 46px 10px;max-height:calc(100% - 96px);display:flex;flex-direction:column;
+  background:#0c1828;border:1px solid #22344f;border-radius:14px;overflow:hidden;
+  box-shadow:0 26px 60px rgba(0,0,0,.6)}
+.dbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;
+  background:linear-gradient(180deg,#1b3050,#152540);border-bottom:1px solid #22344f;cursor:grab;user-select:none}
+.dtl{font-size:12.5px;font-weight:800;color:#dceafb}
+.dbtns{display:flex;gap:6px}
+.dbtns button{width:24px;height:22px;border-radius:6px;border:1px solid #2b3d5c;background:#12233c;color:#9fb3cc;
+  font-family:inherit;font-size:11px;cursor:pointer;line-height:1}
+.dbtns button:hover{background:#1b3355;color:#eaf6ff}
+.dbody{flex:1;min-height:0;overflow:auto;padding:12px}
+.dtask{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 10px;background:rgba(8,16,28,.92);border-top:1px solid #1b2c44;backdrop-filter:blur(6px)}
+.dtask-apps{display:flex;gap:6px;overflow:hidden}
+.dtask-apps button{background:#12233c;border:1px solid #22344f;color:#b9cfe6;border-radius:8px;
+  font-family:inherit;font-size:11px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.dtask-apps button.on{background:#17453a;border-color:#25e0b0;color:#c9f7e7}
+.dtask-clock{font-size:12.5px;font-weight:800;color:#8fd8ff;direction:ltr;font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (max-height:620px){
+  .dwall{padding:8px}
+  .dicons{grid-template-columns:repeat(auto-fill,74px);gap:6px}
+  .dicon{width:70px;font-size:10px;padding:6px 3px}
+  .dwin{inset:auto 8px 44px 8px;max-height:calc(100% - 88px)}
+  .dbody{padding:9px}
+}
