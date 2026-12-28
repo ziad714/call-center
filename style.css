@@ -726,3 +726,8 @@ textarea{min-height:92px;resize:vertical;line-height:1.6}
   background:#16243a;border:1px solid var(--line);font-weight:800;font-size:14px;color:#9fd8ff;flex:0 0 auto}
 .av.big{width:46px;height:46px;font-size:18px}
 .qa-row.me{background:rgba(37,224,176,.06);border-radius:10px}
+.bub.sys{align-self:center;background:rgba(37,224,176,.08);border:1px dashed rgba(37,224,176,.35);
+  color:#9fe6cf;font-size:12px;text-align:center;max-width:92%}
+.bub.sys .who{display:block;font-size:10px;opacity:.7;margin-bottom:2px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dacts .btn{flex:1 1 40%}

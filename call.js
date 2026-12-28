@@ -320,6 +320,89 @@ window.CCT = window.CCT || {};
     $('lt-end').onclick = function () { Call.hangup(); };
   };
 
+  Call.transferTo = function (dept) {
+    if (!CALL || CALL.ended) return;
+    CALL.dept = dept || 'الدعم الفني';
+    CALL.cust.st.transferred = true;
+    CALL.cust.st.satisfaction = G.clamp(CALL.cust.st.satisfaction - 2, 0, 100);
+    bubble('sys', 'تم تحويل المكالمة إلى قسم ' + CALL.dept + ' وتحويل العميل مع بياناته.');
+    pushCust('تمام، حولني بسرعة.', false);
+    setTimeout(function () { Call.finish('transfer'); }, 900);
+  };
+
+  /* ---------------- desk actions used by the computer ---------------- */
+  function money(n) { return G.fmt(n) + ' ج.م'; }
+
+  Call.bill = function () {
+    var c = CALL;
+    if (!c) return null;
+    var plan = String(c.cust.plan || '');
+    var base = 180 + (plan.length * 37) % 320;
+    var addons = [
+      { ar: 'باقة نت إضافية', v: 75 },
+      { ar: 'خدمة الانتظار', v: 20 }
+    ];
+    var overdue = c.cust.st.billPaid ? 0 : base + addons.reduce(function (a, b) { return a + b.v; }, 0);
+    return { base: base, addons: addons, overdue: overdue, paid: c.cust.st.billPaid || '' };
+  };
+
+  Call.payBill = function (mode) {
+    var c = CALL;
+    if (!c || c.ended) return { ok: false, msg: 'مفيش مكالمة شغالة' };
+    var st = c.cust.st;
+    if (st.billPaid) return { ok: false, msg: 'الفاتورة مسددة أصلاً' };
+    if (mode === 'pay') {
+      st.billPaid = 'كامل'; st.satisfaction = G.clamp(st.satisfaction + 8, 0, 100); st.trust = G.clamp(st.trust + 4, 0, 100);
+      bubble('sys', 'تم سداد الفاتورة بالكامل من السيستم.');
+      pushCust('تمام، شكراً إنك خلصتها بسرعة.', false);
+      return { ok: true, msg: 'تم السداد' };
+    }
+    if (mode === 'install') {
+      st.billPaid = 'تقسيط ٣ شهور'; st.satisfaction = G.clamp(st.satisfaction + 4, 0, 100);
+      bubble('sys', 'تم تقسيط الفاتورة على ٣ شهور.');
+      pushCust('طيب ده أحسن، شكراً.', false);
+      return { ok: true, msg: 'اتقسمت على ٣ شهور' };
+    }
+    st.trust = G.clamp(st.trust + 2, 0, 100);
+    bubble('sys', 'تم إرسال إشعار بالمبلغ على موبايل العميل.');
+    return { ok: true, msg: 'اتبعت إشعار' };
+  };
+
+  Call.services = function () {
+    var c = CALL;
+    if (!c) return [];
+    var issueId = c.cust.issueId || '';
+    var netish = /net|dsl|internet|speed|wifi|router/i.test(issueId);
+    var list = [
+      { id: 'net', ar: 'خدمة النت', on: !netish, key: netish },
+      { id: 'line', ar: 'الخط الأرضي', on: true },
+      { id: 'router', ar: 'الراوتر', on: !netish },
+      { id: 'tv', ar: 'باقة القنوات', on: true }
+    ];
+    if (c.cust.st.svcFixed) list.forEach(function (x) { x.on = true; });
+    return list;
+  };
+
+  Call.serviceAct = function (id, act) {
+    var c = CALL;
+    if (!c || c.ended) return { ok: false, msg: 'مفيش مكالمة شغالة' };
+    var list = Call.services();
+    var svc = list.filter(function (x) { return x.id === id; })[0];
+    if (!svc) return { ok: false, msg: 'خدمة غير معروفة' };
+    var st = c.cust.st;
+    if (svc.key) {
+      st.svcFixed = true;
+      st.satisfaction = G.clamp(st.satisfaction + 6, 0, 100);
+      bubble('sys', (act === 'restart' ? 'أعدت تشغيل ' : 'فعّلت ') + svc.ar + ' من السيستم.');
+      pushCust('أهو رجع يشتغل، شكراً.', false);
+      return { ok: true, msg: 'الخدمة رجعت تشتغل' };
+    }
+    st.satisfaction = G.clamp(st.satisfaction - 2, 0, 100);
+    bubble('sys', 'لمست ' + svc.ar + ' — مفيش تغيير، الخدمة شغالة أصلاً.');
+    pushCust('دي مش المشكلة عندي.', false);
+    return { ok: false, msg: 'الخدمة دي شغالة أصلاً' };
+  };
+
   Call.transfer = function () {
     if (!CALL || CALL.ended) return;
     C.Sound.hangup();
@@ -569,7 +652,7 @@ window.CCT = window.CCT || {};
     var t = $('transcript');
     var d = document.createElement('div');
     d.className = 'bub ' + who;
-    d.innerHTML = '<span class="who">' + (who === 'cust' ? G.esc(CALL.cust.name) : 'أنت') + '</span>' + G.esc(text);
+    d.innerHTML = '<span class="who">' + (who === 'cust' ? G.esc(CALL.cust.name) : who === 'sys' ? 'السيستم' : 'أنت') + '</span>' + G.esc(text);
     t.appendChild(d);
     t.scrollTop = t.scrollHeight;
     return d;

@@ -28,7 +28,10 @@ window.CCT = window.CCT || {};
       { id: 'log', name: 'سجل المكالمات', icon: '🗂️' },
       { id: 'targets', name: 'الأهداف', icon: '🎯' },
       { id: 'kb', name: 'قاعدة المعرفة', icon: '📚' },
-      { id: 'tickets', name: 'التذاكر', icon: '🎫' }
+      { id: 'tickets', name: 'التذاكر', icon: '🎫' },
+      { id: 'bill', name: 'الفواتير', icon: '🧾' },
+      { id: 'services', name: 'الخدمات', icon: '🛠️' },
+      { id: 'transfer', name: 'التحويل', icon: '🔀' }
     ];
     $('desk-icons').innerHTML = apps.map(function (a) {
       return '<button class="dicon' + (a.id === D.openApp ? ' on' : '') + '" data-app="' + a.id + '">' +
@@ -44,6 +47,9 @@ window.CCT = window.CCT || {};
     $('desk-body').innerHTML = D.app(D.openApp);
     if (D.openApp === 'kb') wireKB();
     if (D.openApp === 'crm') wireCRM();
+    if (D.openApp === 'bill') wireBill();
+    if (D.openApp === 'services') wireServices();
+    if (D.openApp === 'transfer') wireTransfer();
   };
 
   D.app = function (id) {
@@ -53,6 +59,9 @@ window.CCT = window.CCT || {};
     if (id === 'targets') return targetsApp();
     if (id === 'kb') return kbApp();
     if (id === 'tickets') return ticketsApp();
+    if (id === 'bill') return billApp();
+    if (id === 'services') return servicesApp();
+    if (id === 'transfer') return transferApp();
     return '';
   };
 
@@ -131,6 +140,94 @@ window.CCT = window.CCT || {};
   }
 
   function wireCRM() { /* read-only view */ }
+
+  function noCall() {
+    return '<div class="dempty">مفيش مكالمة شغالة.<br><small>افتح الشاشة دي وانت في مكالمة عشان تشتغل على حساب العميل.</small></div>';
+  }
+
+  function billApp() {
+    var c = C.Call && C.Call.current ? C.Call.current() : null;
+    if (!c) return noCall();
+    var b = C.Call.bill();
+    var rows = b.addons.map(function (a) { return row(a.ar, G.fmt(a.v) + ' ج.م'); }).join('');
+    var h = '<div class="dgrid">' +
+      row('الباقة', c.cust.plan) +
+      row('قيمة الاشتراك', G.fmt(b.base) + ' ج.م') +
+      rows +
+      '<div class="drow"><span>المطلوب</span><b class="' + (b.overdue ? 'bad' : 'ok') + '" dir="ltr">' +
+      (b.overdue ? G.fmt(b.overdue) + ' ج.م' : 'مسددة') + '</b></div>' +
+      '</div>';
+    if (b.paid) return h + '<div class="dsec"><b>الحالة</b><div class="sub">' + G.esc(b.paid) + '</div></div>';
+    h += '<div class="dacts">' +
+      '<button class="btn primary" data-bill="pay">سداد كامل</button>' +
+      '<button class="btn" data-bill="install">تقسيط ٣ شهور</button>' +
+      '<button class="btn ghost" data-bill="notify">إرسال إشعار</button>' +
+      '</div><div class="sub" id="bill-msg" style="margin-top:8px"></div>';
+    return h;
+  }
+
+  function wireBill() {
+    var bs = document.querySelectorAll('[data-bill]');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = (function (b) {
+        return function () {
+          var r = C.Call.payBill(b.getAttribute('data-bill'));
+          var m = $('bill-msg');
+          if (m) m.textContent = r.msg || '';
+          D.render();
+        };
+      })(bs[i]);
+    }
+  }
+
+  function servicesApp() {
+    var c = C.Call && C.Call.current ? C.Call.current() : null;
+    if (!c) return noCall();
+    var list = C.Call.services();
+    return '<div class="dsec"><b>خدمات الخط</b><div class="sub">اللي مش شغال بيبان هنا. لو المشكلة في خدمة، فعّلها أو أعد تشغيلها.</div></div>' +
+      list.map(function (x) {
+        return '<div class="ditem"><div><b>' + G.esc(x.ar) + '</b><div class="sub">' + (x.on ? 'شغالة' : 'مش شغالة') + '</div></div>' +
+          '<button class="btn ' + (x.on ? 'ghost' : 'primary') + '" data-svc="' + x.id + '" data-act="' + (x.on ? 'restart' : 'on') + '">' +
+          (x.on ? 'إعادة تشغيل' : 'تفعيل') + '</button></div>';
+      }).join('') + '<div class="sub" id="svc-msg" style="margin-top:8px"></div>';
+  }
+
+  function wireServices() {
+    var bs = document.querySelectorAll('[data-svc]');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = (function (b) {
+        return function () {
+          var r = C.Call.serviceAct(b.getAttribute('data-svc'), b.getAttribute('data-act'));
+          D.render();
+          var m = $('svc-msg');
+          if (m) m.textContent = r.msg || '';
+        };
+      })(bs[i]);
+    }
+  }
+
+  var DEPTS = ['الدعم الفني', 'الفواتير', 'المبيعات', 'المشرف'];
+  function transferApp() {
+    var c = C.Call && C.Call.current ? C.Call.current() : null;
+    if (!c) return noCall();
+    return '<div class="dsec"><b>تحويل المكالمة</b><div class="sub">لو المشكلة مش في تخصصك، حوّلها للقسم الصح. التحويل بيقفل المكالمة عندك.</div></div>' +
+      DEPTS.map(function (d) {
+        return '<button class="btn" data-dept="' + G.esc(d) + '" style="width:100%;margin-top:8px">تحويل إلى ' + G.esc(d) + '</button>';
+      }).join('') +
+      '<div class="sub" style="margin-top:10px">متستخدمهاش كحل سريع — التحويل بيعمّم المكالمة على قسم تاني ومابيتحسبش حل.</div>';
+  }
+
+  function wireTransfer() {
+    var bs = document.querySelectorAll('[data-dept]');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = (function (b) {
+        return function () {
+          D.close();
+          C.Call.transferTo(b.getAttribute('data-dept'));
+        };
+      })(bs[i]);
+    }
+  }
 
   function ticketsApp() {
     var st = S();
