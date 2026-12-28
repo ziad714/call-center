@@ -20,6 +20,37 @@ window.CCT = window.CCT || {};
   var TICK = null;
   function stopTick() { if (TICK) { clearInterval(TICK); TICK = null; } }
 
+  /* ---------------- break ---------------- */
+  var BREAK_MS = 45000;
+  Call.breakStart = function () {
+    st();
+    var sh = S.shift; if (!sh) return;
+    if (sh.onBreak) return;
+    if (sh.breakUsed) {
+      supMsg('استراحة واحدة بس في الشيفت. اقفل الشيفت لو خلصت.', 'bad');
+      renderOfficeLive();
+      return;
+    }
+    var waiting = (sh.queue || []).length;
+    sh.breakUsed = true; sh.onBreak = true; sh.breakEndsAt = Date.now() + BREAK_MS;
+    supMsg(waiting >= 3
+      ? 'في ' + waiting + ' مستنيين وانت رايح تستريح؟ خدها سريعة.'
+      : 'تمام، خد استراحتك. الطابور واقف لحد ما ترجع.', waiting >= 3 ? 'bad' : '');
+    C.Sound.click();
+    G.save();
+    Call.office();
+  };
+
+  Call.breakEnd = function () {
+    st();
+    var sh = S.shift; if (!sh || !sh.onBreak) return;
+    sh.onBreak = false; sh.breakEndsAt = 0;
+    supMsg('رجعت؟ الخطوط رجعتلك، الطابور هيكمل من جديد.', '');
+    C.Sound.success();
+    G.save();
+    Call.office();
+  };
+
   function supMsg(text, kind) {
     var st = S;
     st.supMsgs = st.supMsgs || [];
@@ -42,6 +73,14 @@ window.CCT = window.CCT || {};
     TICK = setInterval(function () {
       if (!S || !S.shift || !S.shift.queue) return;
       var q = S.shift.queue;
+      if (S.shift.onBreak) {
+        if (Date.now() >= (S.shift.breakEndsAt || 0)) {
+          S.shift.onBreak = false; S.shift.breakEndsAt = 0;
+          supMsg('خلصت الاستراحة، رجعت على الخط تاني.', '');
+        }
+        if (document.getElementById('scr-office') && document.getElementById('scr-office').classList.contains('active')) renderOfficeLive();
+        return;
+      }
       // waiting customers lose patience
       for (var i = q.length - 1; i >= 0; i--) {
         q[i].patience -= 4;
@@ -80,6 +119,33 @@ window.CCT = window.CCT || {};
           return '<div class="qrow"><span>' + G.esc(x.name) + '</span><i class="' + (p < 40 ? 'low' : '') + '" style="width:' + p + '%"></i><b>' + Math.round((Date.now() - x.since) / 1000) + 'ث</b></div>';
         }).join('');
       }
+    }
+    var bp = $('office-break');
+    var qc = $('office-queue') ? $('office-queue').closest('.qcard') : null;
+    var sc = $('office-sup') ? $('office-sup').closest('.qcard') : null;
+    if (bp) {
+      var sh = S.shift || {};
+      if (qc) qc.style.display = sh.onBreak ? 'none' : '';
+      if (sc) sc.style.display = sh.onBreak ? 'none' : '';
+      var tg = $('office-targets');
+      if (tg) tg.style.display = sh.onBreak ? 'none' : '';
+      var oright = bp.parentElement;
+      if (sh.onBreak && oright && oright.firstElementChild !== bp) oright.insertBefore(bp, oright.firstElementChild);
+      if (sh.onBreak) {
+        var left = Math.max(0, Math.ceil(((sh.breakEndsAt || 0) - Date.now()) / 1000));
+        bp.style.display = 'block';
+        bp.innerHTML = '<div class="q">☕ انت في استراحة</div>' +
+          '<div class="sub">الطابور واقف ومفيش مكالمات داخلة. فاضل ' + left + ' ثانية.</div>' +
+          '<button class="btn primary" id="btn-break-back" style="margin-top:8px">رجعت من الاستراحة</button>';
+        var bb = $('btn-break-back');
+        if (bb) bb.onclick = function () { Call.breakEnd(); };
+      } else bp.style.display = 'none';
+    }
+    var tk = $('btn-take-call');
+    if (tk) {
+      var onB = (S.shift || {}).onBreak;
+      tk.disabled = !!onB;
+      tk.style.opacity = onB ? '.45' : '';
     }
     var sp = $('office-sup');
     if (sp) {
@@ -121,7 +187,8 @@ window.CCT = window.CCT || {};
 
     $('btn-take-call').textContent = sh.calls >= tgt.calls ? 'مكالمة زيادة (اختياري)' : 'استقبل المكالمة الجاية';
     $('btn-take-call').onclick = function () { Call.take(); };
-    $('btn-end-shift').onclick = function () { Call.endShift(); };
+    $('btn-end-shift').onclick = function () { Call.clockOut(); };
+    if ($('btn-break')) $('btn-break').onclick = function () { Call.breakStart(); };
     if ($('btn-qa')) $('btn-qa').onclick = function () { C.Sound.click(); if (C.QA) C.QA.open(); };
     if ($('btn-pc')) $('btn-pc').onclick = function () { C.Sound.click(); C.Desk.open('crm'); };
     Call.renderPad();
@@ -667,6 +734,42 @@ window.CCT = window.CCT || {};
     if (qb) qb.onclick = function () { if (C.QA) C.QA.open(0); };
   }
 
+  /* ---------------- shift clock (game time, starts 09:00) ---------------- */
+  function shiftClock(ms) {
+    var total = 9 * 60 + Math.floor(Math.max(0, ms) / 60000);
+    var h = Math.floor(total / 60) % 24, m = total % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+  C.shiftClock = shiftClock;
+
+  /* ---------------- clock out ---------------- */
+  Call.clockOut = function () {
+    st();
+    var sh = S.shift || {};
+    var co = G.company(), tgt = co.targets;
+    var started = sh.startedAt || Date.now();
+    var worked = Math.max(0, Math.round((Date.now() - started) / 1000));
+    var clockIn = '09:00';
+    var clockOut = shiftClock(worked * 1000);
+    var late = false;
+    var done = sh.calls >= tgt.calls;
+    G.modal(
+      '<h3>تسجيل خروج</h3>' +
+      '<div class="dgrid">' +
+      '<div class="drow"><span>وقت الحضور</span><b dir="ltr">' + clockIn + (late ? ' (متأخر)' : '') + '</b></div>' +
+      '<div class="drow"><span>وقت الخروج</span><b dir="ltr">' + clockOut + '</b></div>' +
+      '<div class="drow"><span>مدة الشغل</span><b dir="ltr">' + G.mmss(worked) + '</b></div>' +
+      '<div class="drow"><span>المكالمات</span><b dir="ltr">' + sh.calls + ' / ' + tgt.calls + '</b></div>' +
+      '<div class="drow"><span>الاستراحات</span><b>' + (sh.breakUsed ? 'استراحة واحدة' : 'ولا استراحة') + '</b></div>' +
+      '</div>' +
+      (done ? '' : '<p class="sub">انت لسه ما وصلتش لهدف المكالمات. لو خرجت دلوقتي الشيفت هيتحسب على اللي عملته.</p>') +
+      '<button class="btn primary" id="co-yes" style="margin-top:10px">اقفل الشيفت وسجّل الخروج</button>' +
+      '<button class="btn ghost" id="co-no">لسه هكمل</button>'
+    );
+    $('co-no').onclick = function () { G.closeModal(); };
+    $('co-yes').onclick = function () { G.closeModal(); Call.endShift(); };
+  };
+
   /* ---------------- end shift ---------------- */
   Call.endShift = function () {
     st();
@@ -715,7 +818,10 @@ window.CCT = window.CCT || {};
     var fired = S.job.warnings >= 3;
     var summary = {
       checks: checks, hits: hits, pass: pass, pay: pay, csat: csat, qa: qa, aht: aht,
-      resRate: resRate, warnMsg: warnMsg, newRank: newRank, fired: fired, calls: sh.calls
+      resRate: resRate, warnMsg: warnMsg, newRank: newRank, fired: fired, calls: sh.calls,
+      startedAt: sh.startedAt || Date.now(), clockOutAt: Date.now(),
+      worked: Math.max(0, Math.round((Date.now() - (sh.startedAt || Date.now())) / 1000)),
+      breakUsed: !!sh.breakUsed, missed: sh.missed || 0, late: false
     };
     S.shift = null;
     S.clocked = false;

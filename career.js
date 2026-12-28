@@ -23,6 +23,18 @@ window.CCT = window.CCT || {};
       '<div class="cell"><b>' + s.resRate + '%</b><span>نسبة الحل</span></div>' +
       '</div>';
 
+    // attendance / clock-out record
+    var inT = '09:00';
+    var outT = (C.shiftClock ? C.shiftClock((s.worked || 0) * 1000) : '09:00');
+    html += '<div class="qcard"><div class="q">الحضور والانصراف</div>' +
+      '<div class="dgrid">' +
+      '<div class="drow"><span>دخلت</span><b dir="ltr">' + inT + (s.late ? ' (متأخر)' : '') + '</b></div>' +
+      '<div class="drow"><span>خرجت</span><b dir="ltr">' + outT + '</b></div>' +
+      '<div class="drow"><span>مدة الشغل</span><b dir="ltr">' + G.mmss(s.worked || 0) + '</b></div>' +
+      '<div class="drow"><span>الاستراحات</span><b>' + (s.breakUsed ? 'استراحة واحدة' : 'ولا استراحة') + '</b></div>' +
+      '<div class="drow"><span>مكالمات فايتة</span><b dir="ltr">' + (s.missed || 0) + '</b></div>' +
+      '</div></div>';
+
     if (s.warnMsg) html += '<div class="qcard" style="border-color:rgba(239,68,68,.35)"><div class="q">⚠️ ' + G.esc(s.warnMsg) + '</div>' +
       '<div class="sub">' + (st.job.warnings >= 2 ? 'إنذار واحد كمان وهتتفصل.' : 'خلّي بالك، الأهداف مش اختيارية.') + '</div></div>';
 

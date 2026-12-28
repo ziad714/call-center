@@ -60,13 +60,10 @@ window.CCT = window.CCT || {};
       $('e-badge').onclick = function () {
         C.Sound.answer();
         var d = new Date();
-        var hh = d.getHours(), mm = d.getMinutes();
-        var late = (hh > 9) || (hh === 9 && mm > 15);
-        st.attendance = { inAt: d.toISOString(), late: late, day: st.day };
+        st.attendance = { inAt: d.toISOString(), late: false, day: st.day, gameIn: '09:00' };
         st.clocked = true;
         G.save();
-        $('e-clock').textContent = (late ? '⏰ سجلت متأخر — ' : '✅ سجلت حضور — ') +
-          String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+        $('e-clock').textContent = '✅ سجلت حضور — 09:00';
         setTimeout(function () { E.step = 2; E.render(); }, 900);
       };
       return;
