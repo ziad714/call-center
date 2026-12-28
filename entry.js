@@ -29,6 +29,45 @@ window.CCT = window.CCT || {};
     return h;
   }
 
+
+  /* ---------- the entrance: drawn building, gate, people going in ---------- */
+  function buildingScene(name) {
+    var wins = '';
+    for (var r = 0; r < 4; r++) {
+      for (var c2 = 0; c2 < 7; c2++) {
+        var lit = ((r * 7 + c2) % 3 !== 0);
+        wins += '<rect x="' + (26 + c2 * 44) + '" y="' + (34 + r * 30) + '" width="26" height="18" rx="3" class="' + (lit ? 'wlit' : 'wdark') + '"/>';
+      }
+    }
+    var ppl = '';
+    for (var i = 0; i < 3; i++) {
+      ppl += '<g class="walker w' + i + '" transform="translate(' + (60 + i * 92) + ',196)">' +
+        '<circle cx="0" cy="-26" r="6" class="ph"/>' +
+        '<rect x="-6" y="-19" width="12" height="19" rx="5" class="pb"/>' +
+        '<rect x="-5" y="0" width="4" height="10" rx="2" class="pl"/>' +
+        '<rect x="1" y="0" width="4" height="10" rx="2" class="pl"/></g>';
+    }
+    return '<div class="bscene">' +
+      '<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMax slice" class="bsvg">' +
+        '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#16233c"/><stop offset="1" stop-color="#0a1220"/></linearGradient></defs>' +
+        '<rect width="360" height="220" fill="url(#sky)"/>' +
+        '<rect x="0" y="30" width="360" height="160" rx="8" class="bld"/>' +
+        wins +
+        '<rect x="120" y="150" width="120" height="42" rx="6" class="lobby"/>' +
+        '<rect x="150" y="158" width="26" height="34" rx="3" class="doorl"/>' +
+        '<rect x="184" y="158" width="26" height="34" rx="3" class="doorr"/>' +
+        '<rect x="96" y="146" width="168" height="7" rx="3" class="canopy"/>' +
+        '<text x="180" y="22" text-anchor="middle" class="bsign">' + G.esc(name) + '</text>' +
+        '<rect x="0" y="196" width="360" height="24" class="pave"/>' +
+        '<g class="gate"><rect x="246" y="176" width="60" height="5" rx="2" class="arm"/>' +
+          '<rect x="242" y="168" width="7" height="28" rx="3" class="post"/></g>' +
+        ppl +
+      '</svg>' +
+      '<div class="bcap">وصلت الشركة — الشيفت ٩:٠٠</div>' +
+      '</div>';
+  }
+
   E.render = function () {
     var st = S();
     $('entry-steps').innerHTML = stepsBar(E.step);
@@ -37,8 +76,7 @@ window.CCT = window.CCT || {};
     if (E.step === 0) {
       $('entry-title').textContent = 'وصلت الشركة';
       body.innerHTML =
-        '<div class="entryhero"><div class="sign">' + G.esc((C.COMPANY_BY_ID(st.job.companyId) || {}).name || '') + '</div>' +
-        '<div class="door"></div><div class="glass"></div><div class="floor"></div></div>' +
+        buildingScene((C.COMPANY_BY_ID(st.job.companyId) || {}).name || '') +
         '<div class="qcard"><div class="q">انت واقف قدام باب الشركة</div>' +
         '<div class="sub">الشيفت بيبدأ ٩:٠٠. لازم تمرّر كارت الموظف عشان اليوم يتحسب.</div></div>' +
         '<button class="btn primary big" id="e-go">ادخل المبنى</button>';

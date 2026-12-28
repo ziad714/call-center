@@ -731,3 +731,25 @@ textarea{min-height:92px;resize:vertical;line-height:1.6}
 .bub.sys .who{display:block;font-size:10px;opacity:.7;margin-bottom:2px}
 .dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .dacts .btn{flex:1 1 40%}
+
+/* ---------- drawn entrance scene ---------- */
+.bscene{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;background:#0a1220}
+.bsvg{display:block;width:100%;height:auto}
+.bld{fill:#16243a;stroke:rgba(120,190,255,.16)}
+.wlit{fill:#2a4a6f}
+.wdark{fill:#12203a}
+.lobby{fill:#0e1a2c;stroke:rgba(120,190,255,.18)}
+.doorl,.doorr{fill:rgba(120,190,255,.16);stroke:rgba(150,215,255,.35)}
+.canopy{fill:#1d3552}
+.pave{fill:#101a2b}
+.bsign{fill:#5fd8ff;font-size:13px;font-weight:700;font-family:inherit}
+.arm{fill:#f5b73c}
+.post{fill:#2a3d59}
+.ph{fill:#9fd8ff}.pb{fill:#3f6f9e}.pl{fill:#2f5478}
+.walker{animation:walk 6s linear infinite}
+.w1{animation-duration:7.4s;animation-delay:-2s}
+.w2{animation-duration:5.6s;animation-delay:-4s}
+@keyframes walk{0%{transform:translate(20px,196px)}100%{transform:translate(330px,196px)}}
+.walker{transform-box:view-box}
+.bcap{position:absolute;bottom:8px;right:10px;font-size:11px;color:#9fb3cc;background:rgba(8,14,24,.6);
+  padding:4px 8px;border-radius:8px}
