@@ -10,29 +10,66 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 <div id="app">
 
   <!-- ============ INTRO ============ -->
   <section class="screen active" id="scr-intro">
-    <div class="intro">
-      <h1 class="title">الكول<br><span>سنتر</span></h1>
-      <p class="lede">من موظف مبتدئ على أول خط، لمدير مركز اتصال كامل. مكالمات حقيقية بصوتك، عملاء لهم شخصية ومزاج، وأهداف لازم تعديها وإلا الإنذار.</p>
-      <div class="intro-card">
-        <div class="pill">🎙️ اتكلم بصوتك</div>
-        <div class="pill">🔊 العميل بيرد بصوت</div>
-        <div class="pill">🏢 ٧ شركات</div>
+    <div class="titlescene">
+      <svg class="tsvg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0e1a2e"/><stop offset="0.55" stop-color="#132540"/><stop offset="1" stop-color="#0a1220"/>
+          </linearGradient>
+          <radialGradient id="nglow" cx="0.5" cy="0.9" r="0.6">
+            <stop offset="0" stop-color="#25e0b0" stop-opacity="0.35"/><stop offset="1" stop-color="#25e0b0" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="360" height="260" fill="url(#nsky)"/>
+        <g class="cityline">
+          <rect x="0" y="150" width="46" height="110" class="tcity"/>
+          <rect x="50" y="120" width="38" height="140" class="tcity"/>
+          <rect x="92" y="160" width="34" height="100" class="tcity"/>
+          <rect x="234" y="128" width="42" height="132" class="tcity"/>
+          <rect x="280" y="158" width="36" height="102" class="tcity"/>
+          <rect x="320" y="138" width="40" height="122" class="tcity"/>
+        </g>
+        <g class="wins">
+          <rect x="6" y="162" width="8" height="10" class="tw"/><rect x="22" y="162" width="8" height="10" class="tw"/>
+          <rect x="58" y="132" width="8" height="10" class="tw"/><rect x="74" y="150" width="8" height="10" class="tw"/>
+          <rect x="242" y="140" width="8" height="10" class="tw"/><rect x="258" y="164" width="8" height="10" class="tw"/>
+          <rect x="330" y="150" width="8" height="10" class="tw"/>
+        </g>
+        <rect x="0" y="238" width="360" height="22" class="tpave"/>
+        <rect width="360" height="260" fill="url(#nglow)"/>
+        <g class="tsilhouette">
+          <circle cx="180" cy="196" r="9"/>
+          <rect x="169" y="205" width="22" height="30" rx="8"/>
+          <path d="M180 186 a14 14 0 0 1 14 14" class="tarc"/>
+          <rect x="191" y="196" width="5" height="10" rx="2.5" class="thead"/>
+        </g>
+      </svg>
+      <div class="logo">
+        <div class="logomark"><i></i></div>
+        <div class="logotext">الكول<span>سنتر</span></div>
       </div>
-      <label class="field">
-        <span>اسمك على السيستم</span>
-        <input id="intro-name" type="text" maxlength="18" placeholder="اكتب اسمك">
-      </label>
-      <button class="btn primary big" id="btn-start">ابدأ الشغل</button>
-      <button class="btn ghost tiny" id="btn-continue" style="display:none">كمّل من حيث ما وقفت</button>
-      <button class="btn ghost tiny" id="btn-login">عندي حساب — رجّع تقدمي</button>
-      <div class="footnote">عدّي المقابلة، اشتغل في الشيفت، وخلي العميل يرضى. الأهداف هي اللي بتحميك من الإنذار.</div>
+    </div>
+    <div class="startbar">
+      <button class="start-btn" id="btn-start"><span>ابدأ الشغل</span></button>
+      <div class="startlinks">
+        <button class="link" id="btn-continue" style="display:none">كمّل من حيث ما وقفت</button>
+        <button class="link" id="btn-login">عندي حساب</button>
+      </div>
+    </div>
+    <div class="namecard" id="name-card">
+      <div class="ncband"></div>
+      <div class="ncbody">
+        <div class="nchead">كارت الموظف الجديد</div>
+        <input id="intro-name" type="text" maxlength="18" placeholder="اكتب اسمك على الكارت" autocomplete="off">
+        <button class="btn primary" id="btn-name-go">يلا بينا</button>
+      </div>
     </div>
   </section>
 
@@ -233,19 +270,19 @@
   <div id="toast" class="toast"></div>
   <div id="modal" class="modal"><div class="modal-box" id="modal-box"></div></div>
 </div>
-<script src="data.js?v=22"></script>
-<script src="brain.js?v=22"></script>
+<script src="data.js?v=31"></script>
+<script src="brain.js?v=31"></script>
 <script src="voice.js"></script>
 <script src="sound.js"></script>
 <script src="account.js"></script>
-<script src="desktop.js?v=22"></script>
-<script src="entry.js?v=20"></script>
-<script src="game.js?v=22"></script>
-<script src="call.js?v=22"></script>
-<script src="team.js?v=6"></script>
-<script src="qa.js?v=16"></script>
+<script src="desktop.js?v=31"></script>
+<script src="entry.js?v=29"></script>
+<script src="game.js?v=31"></script>
+<script src="call.js?v=31"></script>
+<script src="team.js?v=15"></script>
+<script src="qa.js?v=25"></script>
 <script src="career.js"></script>
-  <script src="orient.js?v=20"></script>
+  <script src="orient.js?v=29"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

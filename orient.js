@@ -80,7 +80,12 @@
   function show() { if (skipped) return; box().classList.add('on'); }
   function hide() { if (hint) hint.classList.remove('on'); }
 
+  var syncTimer = null;
   function sync() {
+    if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+    syncTimer = setTimeout(syncNow, 550);
+  }
+  function syncNow() {
     if (skipped || locked) { hide(); hideOpen(); return; }
     if (inApp) { if (portrait() && !locked) { showOpen(); hide(); } else { hideOpen(); hide(); } return; }
     if (portrait() && attempted && !locked) show(); else hide();

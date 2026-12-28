@@ -32,8 +32,36 @@ window.CCT = window.CCT || {};
     var all = document.querySelectorAll('.screen');
     for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
     var el = $(id); if (el) el.classList.add('active');
-    window.scrollTo(0, 0);
+    G.fit(el);
   };
+
+  // a game never scrolls the page: each screen owns its own height.
+  // if a screen is taller than the viewport, it scales down a little, and if it still
+  // does not fit, that one panel scrolls inside itself instead of losing content.
+  G.fit = function (el) {
+    el = el || document.querySelector('.screen.active');
+    if (!el) return;
+    el.style.zoom = ''; el.style.overflowY = '';
+    requestAnimationFrame(function () {
+      var avail = el.clientHeight, need = el.scrollHeight;
+      if (need > avail + 2 && avail > 0) {
+        var z = avail / need;
+        if (z >= 0.82) el.style.zoom = z.toFixed(3);
+        requestAnimationFrame(function () {
+          if (el.scrollHeight > el.clientHeight + 2) el.style.overflowY = 'auto';
+        });
+      }
+    });
+  };
+  G.fitSoon = function () { setTimeout(function () { G.fit(); }, 60); };
+  window.addEventListener('resize', function () { G.fit(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    var app = document.getElementById('app');
+    if (!app || !window.MutationObserver) return;
+    var mo = new MutationObserver(function () { G.fitSoon(); });
+    mo.observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+
   G.company = function () { return S && S.job ? C.COMPANY_BY_ID(S.job.companyId) : null; };
   G.rank = function () { return C.RANKS[G.clamp(S.rank, 0, C.RANKS.length - 1)]; };
   G.nextRank = function () { return C.RANKS[G.clamp(S.rank + 1, 0, C.RANKS.length - 1)]; };
@@ -93,13 +121,25 @@ window.CCT = window.CCT || {};
         };
       }
     }
-    $('btn-start').onclick = function () {
-      if (resume) { S = existing; G.hub(); return; }
+    function startNew() {
       var nm = ($('intro-name').value || '').trim();
-      if (!nm) { G.toast('اكتب اسمك الأول'); $('intro-name').focus(); return; }
+      if (!nm) { G.toast('اكتب اسمك على الكارت'); $('intro-name').focus(); return; }
       S = fresh(); S.name = nm;
       G.save(); G.hub();
+    }
+    $('btn-start').onclick = function () {
+      C.Sound && C.Sound.click && C.Sound.click();
+      if (resume) { S = existing; G.hub(); return; }
+      var nc = $('name-card'), sb = document.querySelector('.startbar');
+      if (nc) { nc.classList.add('show'); }
+      if (sb) sb.classList.add('hidden');
+      var fld = $('intro-name');
+      if (fld) setTimeout(function () { try { fld.focus(); } catch (e) {} }, 260);
     };
+    var ngo = $('btn-name-go');
+    if (ngo) ngo.onclick = function () { C.Sound && C.Sound.click && C.Sound.click(); startNew(); };
+    var nin = $('intro-name');
+    if (nin) nin.addEventListener('keydown', function (e) { if (e.key === 'Enter') startNew(); });
     $('btn-continue').onclick = function () { S = existing; G.hub(); };
     // signed in but nothing on this device: pull the save from the account
     try {
@@ -219,11 +259,13 @@ window.CCT = window.CCT || {};
       '<div class="chair"></div>' +
       '<div class="tag">' + (ringing ? 'مكالمة واردة' : 'جاهز') + '</div>' +
       '<div class="clock"><i class="h"></i><i class="m"></i></div>' +
+      '<div class="desk d1"></div><div class="desk d2"></div>' +
       '<div class="colleague c1"></div><div class="colleague c2"></div><div class="supervisor"></div>' +
       '<div class="monitor ' + (ringing ? 'ring' : 'on') + '"><div class="glow"></div><div class="mtxt">' + (monText || 'مركز الاتصال') + '</div></div>' +
       '<div class="stand"></div><div class="kb"></div>' +
       '<div class="phone ' + (ringing ? 'ringing' : '') + '"></div>' +
       '<div class="headset"></div><div class="plant"></div><div class="mug"></div>' +
+      '<div class="cardobj" id="office-card"><span>كارت العميل</span><b>—</b></div>' +
       '<div class="desk"></div>';
   };
 

@@ -147,6 +147,19 @@ window.CCT = window.CCT || {};
       tk.disabled = !!onB;
       tk.style.opacity = onB ? '.45' : '';
     }
+    var mon = document.querySelector('#office-scene .mtxt');
+    if (mon) {
+      var q2 = (S.shift || {}).queue || [];
+      mon.innerHTML = 'CRM<div class="msub">' + (S.shift && S.shift.calls ? S.shift.calls + ' مكالمة النهاردة' : 'جاهز') +
+        ' · طابور ' + q2.length + '</div>';
+    }
+    var card = $('office-card');
+    if (card) {
+      var q3 = (S.shift || {}).queue || [];
+      var who = q3.length ? q3[0].name : ((S.history && S.history[0]) ? 'آخر عميل' : '—');
+      var b = card.querySelector('b');
+      if (b) b.textContent = who;
+    }
     var sp = $('office-sup');
     if (sp) {
       var msgs = S.supMsgs || [];
@@ -156,6 +169,30 @@ window.CCT = window.CCT || {};
     }
   }
   C.renderOfficeLive = renderOfficeLive;
+
+
+  // everything drawn in the room does something
+  function wireScene() {
+    var sc = $('office-scene');
+    if (!sc) return;
+    function on(sel, fn) { var el = sc.querySelector(sel); if (el) { el.onclick = fn; el.style.cursor = 'pointer'; } }
+    on('.monitor', function () { C.Sound.click(); C.Desk.open('crm'); });
+    on('.phone', function () { C.Sound.click(); if (!(S.shift || {}).onBreak) Call.take(); });
+    on('.colleague', function () { C.Sound.click(); if (C.Team) C.Team.open(); });
+    on('.supervisor', function () {
+      C.Sound.click();
+      supMsg('المشرف: ركّز على الطابور والأهداف، مش على الكلام.', '');
+      renderOfficeLive();
+    });
+    on('#office-card', function () { C.Sound.click(); C.Desk.open('crm'); });
+    on('.headset', function () {
+      C.Sound.click();
+      G.toast('الهيدست متوصل. المايك شغال من زرار المايك في المكالمة.');
+    });
+    on('.wallboard', function () { C.Sound.click(); C.Desk.open('targets'); });
+    on('.kb', function () { C.Sound.click(); C.Desk.open('crm'); });
+    on('.mug', function () { C.Sound.click(); G.toast('قهوة. محتاجها.'); });
+  }
 
   Call.office = function () {
     st();
@@ -168,6 +205,7 @@ window.CCT = window.CCT || {};
     $('off-shift').textContent = 'يوم ' + S.day + ' · شيفت ' + ((S.job.shifts || 0) + 1);
     $('off-time').textContent = sh.calls + '/' + tgt.calls; $('off-time').style.direction = 'ltr';
     $('office-scene').innerHTML = G.sceneHTML(true, 'مكالمة واردة');
+    wireScene();
 
     var csat = sh.calls ? Math.round(sh.csatSum / sh.calls) : 0;
     var qa = sh.calls ? Math.round(sh.qaSum / sh.calls) : 0;
