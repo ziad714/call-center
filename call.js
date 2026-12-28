@@ -171,27 +171,38 @@ window.CCT = window.CCT || {};
   C.renderOfficeLive = renderOfficeLive;
 
 
-  // everything drawn in the room does something
+  // everything drawn in the room does something (delegated, so overlays can't swallow the tap)
   function wireScene() {
     var sc = $('office-scene');
     if (!sc) return;
-    function on(sel, fn) { var el = sc.querySelector(sel); if (el) { el.onclick = fn; el.style.cursor = 'pointer'; } }
-    on('.monitor', function () { C.Sound.click(); C.Desk.open('crm'); });
-    on('.phone', function () { C.Sound.click(); if (!(S.shift || {}).onBreak) Call.take(); });
-    on('.colleague', function () { C.Sound.click(); if (C.Team) C.Team.open(); });
-    on('.supervisor', function () {
-      C.Sound.click();
-      supMsg('المشرف: ركّز على الطابور والأهداف، مش على الكلام.', '');
-      renderOfficeLive();
-    });
-    on('#office-card', function () { C.Sound.click(); C.Desk.open('crm'); });
-    on('.headset', function () {
-      C.Sound.click();
-      G.toast('الهيدست متوصل. المايك شغال من زرار المايك في المكالمة.');
-    });
-    on('.wallboard', function () { C.Sound.click(); C.Desk.open('targets'); });
-    on('.kb', function () { C.Sound.click(); C.Desk.open('crm'); });
-    on('.mug', function () { C.Sound.click(); G.toast('قهوة. محتاجها.'); });
+    sc.onclick = function (e) {
+      var t = e.target;
+      var hit = t.closest ? t.closest('.monitor,.phone,.colleague,.supervisor,#office-card,.wallboard,.kb,.mug,.headset,.plant,.chair,.lamp') : null;
+      if (!hit) return;
+      var k = hit.id === 'office-card' ? 'card'
+        : hit.classList.contains('monitor') ? 'monitor'
+        : hit.classList.contains('phone') ? 'phone'
+        : hit.classList.contains('colleague') ? 'colleague'
+        : hit.classList.contains('supervisor') ? 'supervisor'
+        : hit.classList.contains('wallboard') ? 'wallboard'
+        : hit.classList.contains('kb') ? 'kb'
+        : hit.classList.contains('headset') ? 'headset'
+        : hit.classList.contains('mug') ? 'mug'
+        : hit.classList.contains('chair') ? 'chair'
+        : hit.classList.contains('lamp') ? 'lamp'
+        : hit.classList.contains('plant') ? 'plant' : '';
+      if (C.Sound && C.Sound.click) C.Sound.click();
+      if (k === 'monitor' || k === 'kb' || k === 'card') { C.Desk.open('crm'); return; }
+      if (k === 'phone') { if (!(S.shift || {}).onBreak) Call.take(); return; }
+      if (k === 'colleague') { if (C.Team) C.Team.open(); return; }
+      if (k === 'supervisor') { supMsg('المشرف: ركّز على الطابور والأهداف.', ''); renderOfficeLive(); return; }
+      if (k === 'wallboard') { C.Desk.open('targets'); return; }
+      if (k === 'headset') { G.toast('الهيدست متوصل. المايك من زرار المايك في المكالمة.'); return; }
+      if (k === 'mug') { G.toast('قهوة. محتاجها.'); return; }
+      if (k === 'chair') { G.toast('الكرسي مظبوط على طول الشيفت.'); return; }
+      if (k === 'lamp') { G.toast('النور شغال.'); return; }
+      if (k === 'plant') { G.toast('الزرعة دي شافت شيفتات كتير.'); return; }
+    };
   }
 
   Call.office = function () {

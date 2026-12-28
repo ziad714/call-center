@@ -846,3 +846,21 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   #scr-office .off-right .btn{padding:9px 12px;font-size:13.5px}
   #scr-office .off-right .footnote{display:none}
 }
+
+/* landscape office: keep the room and the desk card fully inside the frame */
+@media (orientation:landscape) and (max-height:620px){
+  #scr-office .off-left{overflow:hidden}
+  #scr-office #office-scene{height:124px;flex:0 0 auto;overflow:hidden}
+  #scr-office .cardobj{right:6px;bottom:6px;width:68px;padding:3px 5px;font-size:8px}
+  #scr-office .cardobj b{font-size:10px}
+  #scr-office .desk{display:none}
+}
+@media (orientation:portrait){
+  #scr-office .cardobj{right:6px;bottom:6px;width:76px;font-size:8.5px}
+}
+
+/* the room must own its own stacking context so taps land on the objects */
+#office-scene{position:relative;z-index:2;isolation:isolate}
+#office-scene .monitor,#office-scene .phone,#office-scene .colleague,#office-scene .supervisor,#office-card,
+#office-scene .wallboard,#office-scene .kb,#office-scene .mug,#office-scene .headset,#office-scene .chair,
+#office-scene .lamp,#office-scene .plant{pointer-events:auto;cursor:pointer}
