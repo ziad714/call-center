@@ -122,6 +122,7 @@ window.CCT = window.CCT || {};
     $('btn-take-call').textContent = sh.calls >= tgt.calls ? 'مكالمة زيادة (اختياري)' : 'استقبل المكالمة الجاية';
     $('btn-take-call').onclick = function () { Call.take(); };
     $('btn-end-shift').onclick = function () { Call.endShift(); };
+    if ($('btn-qa')) $('btn-qa').onclick = function () { C.Sound.click(); if (C.QA) C.QA.open(); };
     if ($('btn-pc')) $('btn-pc').onclick = function () { C.Sound.click(); C.Desk.open('crm'); };
     Call.renderPad();
     ensureQueue();
@@ -613,8 +614,10 @@ window.CCT = window.CCT || {};
     S.job.csatSum += rep.csat; S.job.qaSum += rep.qa;
 
     S.history.unshift({
-      t: Date.now(), company: co.name, issue: cust.issue.ar, persona: C.PERSONAS[cust.persona].ar,
-      qa: rep.qa, csat: rep.csat, aht: aht, resolved: rep.resolved
+      t: Date.now(), company: co.name, issue: cust.issue.ar, issueId: cust.issueId, persona: C.PERSONAS[cust.persona].ar,
+      qa: rep.qa, csat: rep.csat, aht: aht, resolved: rep.resolved, ticket: ticket,
+      empathy: rep.empathy, understanding: rep.understanding, solution: rep.solution,
+      professional: rep.professional, strengths: rep.strengths.slice(0, 6), errors: rep.errors.slice(0, 6)
     });
     if (S.history.length > 30) S.history.length = 30;
     G.save();
@@ -654,11 +657,14 @@ window.CCT = window.CCT || {};
 
     var co = G.company();
     var done = S.shift.calls >= co.targets.calls;
-    html += '<button class="btn primary big" id="rp-next">' + (done ? 'اقفل الشيفت واعرف النتيجة' : 'المكالمة الجاية') + '</button>';
+    html += '<button class="btn primary big" id="rp-next">' + (done ? 'اقفل الشيفت واعرف النتيجة' : 'المكالمة الجاية') + '</button>' +
+      '<button class="btn ghost" id="rp-qa" style="margin-top:8px">📋 مراجعة الجودة بالتفصيل</button>';
     $('report-body').innerHTML = html;
     $('rp-next').onclick = function () {
       if (done) Call.endShift(); else Call.office();
     };
+    var qb = $('rp-qa');
+    if (qb) qb.onclick = function () { if (C.QA) C.QA.open(0); };
   }
 
   /* ---------------- end shift ---------------- */

@@ -72,20 +72,47 @@ window.CCT = window.CCT || {};
   /* ---------------- boot ---------------- */
   G.boot = function () {
     var existing = G.load();
-    if (existing) {
+    var resume = !!(existing && existing.name);
+    if (resume) {
       S = existing;
-      $('btn-continue').style.display = 'block';
       $('intro-name').value = S.name || '';
-      $('btn-start').textContent = 'لعبة جديدة';
+      var fld = $('intro-name').closest ? $('intro-name').closest('.field') : null;
+      if (fld) fld.style.display = 'none';
+      $('btn-continue').style.display = 'none';
+      $('btn-start').textContent = 'كمّل من حيث ما وقفت';
+      var lede = document.querySelector('#scr-intro .lede');
+      if (lede) lede.textContent = 'أهلاً يا ' + S.name + ' — تقدمك محفوظ على الجهاز ده.';
+      var fnote = document.querySelector('#scr-intro .footnote');
+      if (fnote) {
+        fnote.innerHTML = '<button class="btn ghost tiny" id="btn-restart">ابدأ من الأول (هيمسح التقدم)</button>';
+        var rb = document.getElementById('btn-restart');
+        if (rb) rb.onclick = function () {
+          if (!confirm('هيمسح اسمك وتقدمك كله. متأكد؟')) return;
+          try { localStorage.removeItem(SAVE); } catch (e) {}
+          location.reload();
+        };
+      }
     }
     $('btn-start').onclick = function () {
+      if (resume) { S = existing; G.hub(); return; }
       var nm = ($('intro-name').value || '').trim();
       if (!nm) { G.toast('اكتب اسمك الأول'); $('intro-name').focus(); return; }
-      if (existing && !confirm('ده هيمسح التقدم القديم ويبدأ من الأول. متأكد؟')) return;
       S = fresh(); S.name = nm;
       G.save(); G.hub();
     };
     $('btn-continue').onclick = function () { S = existing; G.hub(); };
+    // signed in but nothing on this device: pull the save from the account
+    try {
+      if (!resume && C.Account && C.Account.session && C.Account.pull) {
+        C.Account.pull().then(function (remote) {
+          if (remote && remote.name && !G.load()) {
+            S = remote; G.save();
+            G.toast('رجّعنا تقدمك من حسابك');
+            G.boot();
+          }
+        });
+      }
+    } catch (e) {}
 
     $('btn-login').onclick = function () {
       G.modal('<h3>ادخل على حسابك</h3><p>تقدمك هيرجع من حسابك على أي جهاز.</p>' +

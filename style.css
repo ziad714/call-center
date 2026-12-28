@@ -679,3 +679,27 @@ textarea{min-height:92px;resize:vertical;line-height:1.6}
   #scr-office .padbox{margin:0}
   #scr-office #office-scene{height:96px}
 }
+
+/* ---------- QA review ---------- */
+.qa-big{font-size:40px;font-weight:800;line-height:1;margin:6px 0}
+.qa-big small{font-size:14px;color:var(--dim);font-weight:600}
+.qa-big.good{color:#22d3a6}.qa-big.mid{color:#f5b73c}.qa-big.bad{color:#ff7a7a}
+.qa-crit{padding:8px 0;border-bottom:1px solid var(--line)}
+.qa-crit:last-child{border-bottom:0}
+.qa-crit b{font-size:13.5px}
+.qa-crit i{font-size:11px;color:var(--acc2);font-style:normal;margin-inline-start:6px}
+.qa-crit span{display:block;font-size:12px;color:var(--dim);margin-top:3px;line-height:1.6}
+.qa-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;
+  text-align:start;padding:9px 0;cursor:pointer}
+.qa-row:last-child{border-bottom:0}
+.qa-row b{font-size:13.5px;font-weight:700}
+.qabar{margin:8px 0}
+.qal{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+.qal i{color:var(--dim);font-style:normal;font-size:11px}
+.qal b.good{color:#22d3a6}.qal b.mid{color:#f5b73c}.qal b.bad{color:#ff7a7a}
+.qat{height:7px;background:#0d1728;border-radius:6px;overflow:hidden}
+.qat i{display:block;height:100%;border-radius:6px;background:#3b82f6}
+.qat i.good{background:linear-gradient(90deg,#14b58c,#25e0b0)}
+.qat i.mid{background:linear-gradient(90deg,#d99b1e,#f5c451)}
+.qat i.bad{background:linear-gradient(90deg,#c94a4a,#ff7a7a)}
