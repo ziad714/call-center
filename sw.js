@@ -1,5 +1,5 @@
 /* الكول سنتر — offline shell (network first, cache fallback) */
-var CACHE = 'cct-1798492665';
+var CACHE = 'cct-1798492810';
 var CORE = [
   './', './index.html', './style.css', './data.js', './brain.js', './voice.js',
   './sound.js', './account.js', './desktop.js', './game.js', './call.js',

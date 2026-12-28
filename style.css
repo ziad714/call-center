@@ -876,3 +876,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .dmon{fill:#12233c;stroke:#2f5c86;stroke-width:1.5}
 .dstand{fill:#2f5c86}
 .logotext{white-space:nowrap;letter-spacing:0}
+
+/* only the active screen may ever be visible, whatever an id rule says */
+.screen:not(.active){display:none !important}
+.screen.active{display:flex}
