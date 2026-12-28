@@ -1,5 +1,5 @@
-/* الكول سنتر — offline shell */
-var CACHE = 'cct-v1';
+/* الكول سنتر — offline shell (network first, cache fallback) */
+var CACHE = 'cct-1798491821';
 var CORE = [
   './', './index.html', './style.css', './data.js', './brain.js', './voice.js',
   './sound.js', './account.js', './desktop.js', './game.js', './call.js',
@@ -20,17 +20,18 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin) return;           // supabase etc. stay network-only
+  if (url.origin !== location.origin) return;   // supabase and anything external stays network-only
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      var net = fetch(req).then(function (res) {
-        if (res && res.status === 200) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
-      return hit || net;
+    fetch(req).then(function (res) {
+      if (res && res.status === 200) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) {
+        return hit || caches.match('./index.html');
+      });
     })
   );
 });

@@ -35,7 +35,7 @@ window.CCT = window.CCT || {};
 
   V.cancel = function () {
     try { if (V._clip) { V._clip.pause(); V._clip = null; } } catch (e) {}
-    if (V._seqCancel) { try { V._seqCancel(); } catch (e) {} }
+    if (V._seqCancel) { try { V._seqCancel(); } catch (e) {} V._seqCancel = null; }
     if (!V.tts) return;
     try { window.speechSynthesis.cancel(); } catch (e) {}
   };
@@ -43,7 +43,8 @@ window.CCT = window.CCT || {};
   V.speak = function (text, opts, onEnd) {
     opts = opts || {};
     if (!V.tts || !text) { if (onEnd) setTimeout(onEnd, 200); return; }
-    V.cancel();
+    // inside a sequence: never cancel the sequence we are part of, or the rest of the line is lost
+    if (!opts._seq) V.cancel();
     var u = new window.SpeechSynthesisUtterance(text);
     var lang = opts.lang === 'en' ? 'en' : 'ar';
     var v = lang === 'en' ? V.enVoice : V.arVoice;
@@ -72,13 +73,22 @@ window.CCT = window.CCT || {};
       else cur = (cur ? cur + ' ' : '') + parts[i];
     }
     if (cur.trim()) chunks.push(cur.trim());
-    var idx = 0, cancelled = false;
-    V._seqCancel = function () { cancelled = true; };
+    var idx = 0, cancelled = false, finished = false;
+    var myCancel = function () { cancelled = true; };
+    V._seqCancel = myCancel;
+    function clearSeq() { if (V._seqCancel === myCancel) V._seqCancel = null; }
+    function finish() {
+      if (finished) return; finished = true; clearSeq();
+      if (onEnd) onEnd();
+    }
     function next() {
       if (cancelled) return;
-      if (idx >= chunks.length) { if (onEnd) onEnd(); return; }
+      if (idx >= chunks.length) { finish(); return; }
       var piece = chunks[idx++];
-      V.speak(piece, opts, function () {
+      var partOpts = {};
+      for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) partOpts[k] = opts[k];
+      partOpts._seq = true;
+      V.speak(piece, partOpts, function () {
         if (cancelled) return;
         setTimeout(next, 110 + Math.min(180, piece.length * 2));
       });
