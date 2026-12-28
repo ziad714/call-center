@@ -189,6 +189,7 @@ window.CCT = window.CCT || {};
     $('btn-take-call').onclick = function () { Call.take(); };
     $('btn-end-shift').onclick = function () { Call.clockOut(); };
     if ($('btn-break')) $('btn-break').onclick = function () { Call.breakStart(); };
+    if ($('btn-team')) $('btn-team').onclick = function () { C.Sound.click(); if (C.Team) C.Team.open(); };
     if ($('btn-qa')) $('btn-qa').onclick = function () { C.Sound.click(); if (C.QA) C.QA.open(); };
     if ($('btn-pc')) $('btn-pc').onclick = function () { C.Sound.click(); C.Desk.open('crm'); };
     Call.renderPad();
@@ -816,6 +817,7 @@ window.CCT = window.CCT || {};
     }
 
     var fired = S.job.warnings >= 3;
+    try { if (C.Team) C.Team.advance(); } catch (e) {}
     var summary = {
       checks: checks, hits: hits, pass: pass, pay: pay, csat: csat, qa: qa, aht: aht,
       resRate: resRate, warnMsg: warnMsg, newRank: newRank, fired: fired, calls: sh.calls,

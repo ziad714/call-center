@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <div id="app">
@@ -111,6 +111,7 @@
       <button class="btn primary big" id="btn-take-call">استقبل المكالمة الجاية</button>
       <div class="qcard" id="office-break" style="display:none;border-color:rgba(245,183,60,.4)"></div>
       <button class="btn" id="btn-qa">📋 مراجعة الجودة</button>
+      <button class="btn" id="btn-team">👥 فريق العمل</button>
       <button class="btn" id="btn-break">☕ استراحة</button>
       <button class="btn" id="btn-pc">🖥️ افتح الكمبيوتر</button>
       <button class="btn ghost" id="btn-end-shift">اقفل الشيفت</button>
@@ -193,6 +194,12 @@
     <div id="qa-body"></div>
   </section>
 
+  <!-- ============ TEAM ============ -->
+  <section class="screen" id="scr-team">
+    <header class="subhead"><button class="back" data-back>→</button><h2>فريق العمل</h2></header>
+    <div id="team-body"></div>
+  </section>
+
   <!-- ============ SKILLS ============ -->
   <section class="screen" id="scr-skills">
     <header class="subhead"><button class="back" data-back>→</button><h2>المهارات</h2></header>
@@ -226,17 +233,18 @@
   <div id="toast" class="toast"></div>
   <div id="modal" class="modal"><div class="modal-box" id="modal-box"></div></div>
 </div>
-<script src="data.js?v=17"></script>
-<script src="brain.js?v=17"></script>
+<script src="data.js?v=18"></script>
+<script src="brain.js?v=18"></script>
 <script src="voice.js"></script>
 <script src="sound.js"></script>
 <script src="account.js"></script>
-<script src="desktop.js?v=17"></script>
-<script src="entry.js?v=15"></script>
-<script src="game.js?v=17"></script>
-<script src="call.js?v=17"></script>
-<script src="qa.js?v=11"></script>
+<script src="desktop.js?v=18"></script>
+<script src="entry.js?v=16"></script>
+<script src="game.js?v=18"></script>
+<script src="call.js?v=18"></script>
+<script src="team.js?v=2"></script>
+<script src="qa.js?v=12"></script>
 <script src="career.js"></script>
-  <script src="orient.js?v=15"></script>
+  <script src="orient.js?v=16"></script>
 </body>
 </html>
