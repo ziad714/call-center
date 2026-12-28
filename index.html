@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <title>الكول سنتر</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div id="app">
@@ -90,20 +95,27 @@
       </div>
       <div class="wallet"><span id="off-time">00:00</span></div>
     </header>
-    <div class="scene" id="office-scene"></div>
-    <div class="padbox">
-      <div class="padlcd" id="pad-lcd">— — —</div>
-      <div class="padgrid" id="pad-grid"></div>
-      <div class="padacts" id="pad-acts"></div>
+    <div class="off-grid">
+      <div class="off-left">
+      <div class="scene" id="office-scene"></div>
+      <div class="padbox">
+        <div class="padlcd" id="pad-lcd">— — —</div>
+        <div class="padgrid" id="pad-grid"></div>
+        <div class="padacts" id="pad-acts"></div>
+      </div>
+      </div>
+      <div class="off-right">
+      <div class="targets" id="office-targets"></div>
+      <div class="qcard" style="margin:10px 0 0"><div class="q">📞 الطابور</div><div id="office-queue"></div></div>
+      <div class="qcard" style="margin:10px 0 0"><div class="q">💬 المشرف</div><div id="office-sup"></div></div>
+      <button class="btn primary big" id="btn-take-call">استقبل المكالمة الجاية</button>
+      <button class="btn" id="btn-pc">🖥️ افتح الكمبيوتر</button>
+      <button class="btn ghost" id="btn-end-shift">اقفل الشيفت</button>
+      <div class="footnote" id="office-note"></div>
+      </div>
     </div>
-    <div class="targets" id="office-targets"></div>
-    <div class="qcard" style="margin:10px 0 0"><div class="q">📞 الطابور</div><div id="office-queue"></div></div>
-    <div class="qcard" style="margin:10px 0 0"><div class="q">💬 المشرف</div><div id="office-sup"></div></div>
-    <button class="btn primary big" id="btn-take-call">استقبل المكالمة الجاية</button>
-    <button class="btn" id="btn-pc">🖥️ افتح الكمبيوتر</button>
-    <button class="btn ghost" id="btn-end-shift">اقفل الشيفت</button>
-    <div class="footnote" id="office-note"></div>
   </section>
+
 
   <!-- ============ CALL ============ -->
   <section class="screen" id="scr-call">
@@ -205,15 +217,16 @@
   <div id="toast" class="toast"></div>
   <div id="modal" class="modal"><div class="modal-box" id="modal-box"></div></div>
 </div>
-<script src="data.js?v=3"></script>
-<script src="brain.js?v=3"></script>
+<script src="data.js?v=7"></script>
+<script src="brain.js?v=7"></script>
 <script src="voice.js"></script>
 <script src="sound.js"></script>
 <script src="account.js"></script>
-<script src="desktop.js?v=3"></script>
-<script src="entry.js?v=1"></script>
-<script src="game.js?v=3"></script>
-<script src="call.js?v=3"></script>
+<script src="desktop.js?v=7"></script>
+<script src="entry.js?v=5"></script>
+<script src="game.js?v=7"></script>
+<script src="call.js?v=7"></script>
 <script src="career.js"></script>
+  <script src="orient.js?v=5"></script>
 </body>
 </html>

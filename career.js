@@ -132,7 +132,7 @@ window.CCT = window.CCT || {};
       '<div class="kv"><span>متوسط الرضا</span><b>' + avgCsat + '%</b></div>' +
       '<div class="kv"><span>أعلى تقييم مكالمة</span><b>' + (st.total.best || 0) + '/100</b></div>' +
       '<div class="kv"><span>سمعة داخل الشركة</span><b>' + st.rep + '/100</b></div>' +
-      '<div class="kv"><span>رقم الموظف</span><b dir="ltr">' + G.esc(st.empId || '—') + '</b></div>' +
+      '<div class="kv"><span>رقم الموظف</span><b dir="ltr">' + G.esc(String(st.empId || '—').replace(/^EMP-?/, '')) + '</b></div>' +
       '<div class="kv"><span>حضور النهاردة</span><b>' + (st.attendance ? (st.attendance.late ? 'متأخر' : 'في الميعاد') : 'لسه ما سجلتش') + '</b></div>' +
       '</div>';
 

@@ -617,3 +617,65 @@ textarea{min-height:92px;resize:vertical;line-height:1.6}
 .qrow b{font-size:11px;color:var(--dim);width:34px;text-align:left;direction:ltr}
 .suprow{font-size:12.5px;padding:7px 10px;border-radius:10px;background:#101d30;border:1px solid var(--line);margin-bottom:6px;line-height:1.6}
 .suprow.bad{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08);color:#ffb3b3}
+
+/* ---------- rotate prompt ---------- */
+#rotate-hint{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(120% 100% at 50% 0%,#16233c 0%,#0b1220 60%,#070c16 100%);padding:24px;text-align:center}
+#rotate-hint.on{display:flex}
+#rotate-hint .rot-in{max-width:340px}
+#rotate-hint .rot-ico{font-size:64px;line-height:1;transform:rotate(90deg);animation:rotwob 2.2s ease-in-out infinite}
+@keyframes rotwob{0%,100%{transform:rotate(90deg)}50%{transform:rotate(0deg)}}
+#rotate-hint .rot-t{font-size:26px;font-weight:800;color:#e8f4ff;margin:18px 0 8px}
+#rotate-hint .rot-s{font-size:14px;line-height:1.7;color:#9fb3cc;margin-bottom:20px}
+#rotate-hint .rot-b{background:transparent;border:1px solid #2b3d5c;color:#9fb3cc;border-radius:12px;
+  padding:10px 18px;font-size:13px;font-family:inherit;cursor:pointer}
+
+
+/* ---------- office: portrait flow, landscape two-column ---------- */
+.off-grid{display:block}
+.off-left,.off-right{display:contents}
+@media (orientation:landscape) and (max-height:620px){
+  #scr-office{display:flex;flex-direction:column;height:100dvh;overflow:hidden;box-sizing:border-box}
+  #scr-office .off-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px}
+  #scr-office .off-left,#scr-office .off-right{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+  #scr-office #office-scene{height:126px;flex:0 0 auto}
+  #scr-office .padbox{padding:8px}
+  #scr-office .padgrid button{height:32px;font-size:15px}
+  #scr-office .off-right .qcard{margin:0 !important}
+  #scr-office .off-right .btn{padding:9px 12px;font-size:14px}
+  #scr-office .off-right .footnote{display:none}
+}
+/* rotate prompt icon drawn in CSS so no font can drop it */
+#rotate-hint .rot-ico{width:54px;height:88px;margin:0 auto;border:3px solid #7fd8ff;border-radius:12px;
+  transform:rotate(90deg);animation:rotwob 2.2s ease-in-out infinite;position:relative}
+#rotate-hint .rot-ico::after{content:'';position:absolute;left:50%;bottom:6px;width:18px;height:3px;margin-left:-9px;
+  background:#7fd8ff;border-radius:2px}
+#rotate-hint .rot-ico{font-size:0}
+
+/* ---------- office landscape: keep the primary action on screen ---------- */
+@media (orientation:landscape) and (max-height:620px){
+  #scr-office .off-right{overflow:hidden}
+  #scr-office .targets{grid-template-columns:repeat(4,1fr);gap:5px;margin:0}
+  #scr-office .tgt{padding:5px 7px;border-radius:10px}
+  #scr-office .tgt .k{font-size:9.5px}
+  #scr-office .tgt .v{font-size:13px;margin-top:0}
+  #scr-office .off-right .qcard{flex:0 1 auto;min-height:0;overflow:auto;padding:7px 9px}
+  #scr-office .qcard .q{font-size:11px;margin-bottom:3px}
+  #scr-office .qrow{font-size:11.5px;padding:2px 0}
+  #scr-office .suprow{font-size:11.5px;padding:3px 6px}
+  #scr-office #btn-take-call{flex:0 0 auto}
+  #scr-office #btn-pc,#scr-office #btn-end-shift{flex:0 0 auto;padding:6px 10px;font-size:12.5px}
+  #scr-office #office-scene{height:104px}
+  #scr-office .padgrid button{height:29px;font-size:14px}
+  #scr-office .padlcd{font-size:13px;padding:3px}
+  #scr-office .padacts button{font-size:11.5px;padding:5px}
+}
+
+/* landscape keypad sizing (buttons were padding-driven, not height-driven) */
+@media (orientation:landscape) and (max-height:620px){
+  #scr-office .padgrid button{height:28px;padding:0;font-size:14px;box-sizing:border-box}
+  #scr-office .padacts button{height:28px;padding:0;box-sizing:border-box}
+  #scr-office .padlcd{min-height:22px;margin-bottom:6px;padding:2px;font-size:12px}
+  #scr-office .padbox{margin:0}
+  #scr-office #office-scene{height:96px}
+}

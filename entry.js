@@ -48,11 +48,11 @@ window.CCT = window.CCT || {};
 
     if (E.step === 1) {
       $('entry-title').textContent = 'تسجيل الحضور';
-      var empId = st.empId || ('EMP-' + (1000 + Math.floor(Math.random() * 8999)));
+      var empId = st.empId || String(10000 + Math.floor(Math.random() * 89999));
       st.empId = empId;
       body.innerHTML =
         '<div class="badgecard"><div class="sub">كارت الموظف</div>' +
-        '<div class="id">' + G.esc(empId) + '</div>' +
+        '<div class="id">' + G.esc(String(empId).replace(/^EMP-?/, '')) + '</div>' +
         '<div class="nm">' + G.esc(st.name || '') + '</div>' +
         '<div class="sub">' + G.esc((C.COMPANY_BY_ID(st.job.companyId) || {}).name || '') + ' · ' + G.esc(G.rank().ar) + '</div></div>' +
         '<button class="reader" id="e-badge">▮▮ مرّر الكارت على القارئ</button>' +
@@ -90,12 +90,12 @@ window.CCT = window.CCT || {};
     $('entry-title').textContent = 'السيستم';
     body.innerHTML =
       '<div class="bootlog" id="e-log">' +
-      '<div><b>Z_PLAY OS</b> booting…</div>' +
+      '<div><b>نظام الشركة</b> — بدء التشغيل…</div>' +
       '<div id="e-l1">…</div><div id="e-l2">…</div><div id="e-l3">…</div></div>' +
       '<div id="e-login" style="display:none">' +
       '<div class="qcard"><div class="q">الدخول على السيستم</div>' +
       '<div class="sub">اسم المستخدم = رقم الموظف، والباسورد اللي الشركة ادتهولك.</div>' +
-      '<div class="pcf" style="margin-top:10px"><label>المستخدم</label><input id="e-user" dir="ltr" autocomplete="off" value="' + G.esc(S().empId || '') + '"></div>' +
+      '<div class="pcf" style="margin-top:10px"><label>المستخدم</label><input id="e-user" dir="ltr" autocomplete="off" value="' + G.esc(String(S().empId || '').replace(/^EMP-?/, '')) + '"></div>' +
       '<div class="pcf"><label>الباسورد</label><input id="e-pass" type="password" dir="ltr" autocomplete="off" placeholder="••••••"></div>' +
       '<div class="sub" id="e-err" style="color:#ff8b8b;margin-top:6px"></div>' +
       '<button class="btn primary" id="e-loginbtn" style="margin-top:10px">دخول</button></div></div>' +
@@ -125,7 +125,7 @@ window.CCT = window.CCT || {};
       var p = ($('e-pass').value || '').trim();
       var err = $('e-err');
       if (!u || !p) { err.textContent = 'اكتب المستخدم والباسورد'; return; }
-      if (u !== S().empId) { C.Sound.error(); err.textContent = 'رقم الموظف مش مظبوط'; return; }
+      if (u.replace(/^EMP-?/i, '') !== String(S().empId).replace(/^EMP-?/i, '')) { C.Sound.error(); err.textContent = 'رقم الموظف مش مظبوط'; return; }
       if (p.length < 4) { C.Sound.error(); err.textContent = 'الباسورد قصير'; return; }
       C.Sound.success();
       S().crmLogged = true; G.save();
