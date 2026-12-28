@@ -1,0 +1,137 @@
+/* CALL CENTER TYCOON — the workday: arrive → badge → desk → boot → CRM login */
+window.CCT = window.CCT || {};
+(function (C) {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = new Proxy({}, {
+    get: function (t, k) {
+      var g = C.Game || {};
+      var v = g[k];
+      return (typeof v === 'function') ? v.bind(g) : v;
+    }
+  });
+
+  var E = C.Entry = { step: 0, booted: false, loggedIn: false };
+
+  function S() { return C.Game.S || {}; }
+
+  E.begin = function () {
+    var st = S();
+    if (st.clocked) { C.Call.startShift(); return; }
+    E.step = 0; E.booted = false; E.loggedIn = false;
+    G.show('scr-entry');
+    E.render();
+  };
+
+  function stepsBar(n) {
+    var h = '';
+    for (var i = 0; i < 4; i++) h += '<i class="' + (i <= n ? 'on' : '') + '"></i>';
+    return h;
+  }
+
+  E.render = function () {
+    var st = S();
+    $('entry-steps').innerHTML = stepsBar(E.step);
+    var body = $('entry-body');
+
+    if (E.step === 0) {
+      $('entry-title').textContent = 'وصلت الشركة';
+      body.innerHTML =
+        '<div class="entryhero"><div class="sign">' + G.esc((C.COMPANY_BY_ID(st.job.companyId) || {}).name || '') + '</div>' +
+        '<div class="door"></div><div class="glass"></div><div class="floor"></div></div>' +
+        '<div class="qcard"><div class="q">انت واقف قدام باب الشركة</div>' +
+        '<div class="sub">الشيفت بيبدأ ٩:٠٠. لازم تمرّر كارت الموظف عشان اليوم يتحسب.</div></div>' +
+        '<button class="btn primary big" id="e-go">ادخل المبنى</button>';
+      $('e-go').onclick = function () { C.Sound.click(); E.step = 1; E.render(); };
+      return;
+    }
+
+    if (E.step === 1) {
+      $('entry-title').textContent = 'تسجيل الحضور';
+      var empId = st.empId || ('EMP-' + (1000 + Math.floor(Math.random() * 8999)));
+      st.empId = empId;
+      body.innerHTML =
+        '<div class="badgecard"><div class="sub">كارت الموظف</div>' +
+        '<div class="id">' + G.esc(empId) + '</div>' +
+        '<div class="nm">' + G.esc(st.name || '') + '</div>' +
+        '<div class="sub">' + G.esc((C.COMPANY_BY_ID(st.job.companyId) || {}).name || '') + ' · ' + G.esc(G.rank().ar) + '</div></div>' +
+        '<button class="reader" id="e-badge">▮▮ مرّر الكارت على القارئ</button>' +
+        '<div class="sub" id="e-clock"></div>';
+      $('e-badge').onclick = function () {
+        C.Sound.answer();
+        var d = new Date();
+        var hh = d.getHours(), mm = d.getMinutes();
+        var late = (hh > 9) || (hh === 9 && mm > 15);
+        st.attendance = { inAt: d.toISOString(), late: late, day: st.day };
+        st.clocked = true;
+        G.save();
+        $('e-clock').textContent = (late ? '⏰ سجلت متأخر — ' : '✅ سجلت حضور — ') +
+          String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+        setTimeout(function () { E.step = 2; E.render(); }, 900);
+      };
+      return;
+    }
+
+    if (E.step === 2) {
+      $('entry-title').textContent = 'مكتبك';
+      body.innerHTML =
+        '<div class="qcard"><div class="q">قعدت على مكتبك</div>' +
+        '<div class="sub">الكمبيوتر مقفول. دوس زرار التشغيل عشان تبدأ.</div></div>' +
+        '<div class="scene" style="height:200px">' + G.sceneHTML(false, 'مقفول') + '</div>' +
+        '<button class="btn primary big" id="e-boot">⏻ شغّل الكمبيوتر</button>';
+      $('e-boot').onclick = function () {
+        C.Sound.click();
+        E.step = 3; E.render();
+      };
+      return;
+    }
+
+    // step 3: boot + CRM login
+    $('entry-title').textContent = 'السيستم';
+    body.innerHTML =
+      '<div class="bootlog" id="e-log">' +
+      '<div><b>Z_PLAY OS</b> booting…</div>' +
+      '<div id="e-l1">…</div><div id="e-l2">…</div><div id="e-l3">…</div></div>' +
+      '<div id="e-login" style="display:none">' +
+      '<div class="qcard"><div class="q">الدخول على السيستم</div>' +
+      '<div class="sub">اسم المستخدم = رقم الموظف، والباسورد اللي الشركة ادتهولك.</div>' +
+      '<div class="pcf" style="margin-top:10px"><label>المستخدم</label><input id="e-user" dir="ltr" autocomplete="off" value="' + G.esc(S().empId || '') + '"></div>' +
+      '<div class="pcf"><label>الباسورد</label><input id="e-pass" type="password" dir="ltr" autocomplete="off" placeholder="••••••"></div>' +
+      '<div class="sub" id="e-err" style="color:#ff8b8b;margin-top:6px"></div>' +
+      '<button class="btn primary" id="e-loginbtn" style="margin-top:10px">دخول</button></div></div>' +
+      '<div id="e-ready" style="display:none"><div class="qcard"><div class="q">جاهز للمكالمات</div>' +
+      '<div class="sub">السيستم شغال، والخطوط مفتوحة. ابدأ استقبال العملاء.</div></div>' +
+      '<button class="btn primary big" id="e-start">ابدأ استقبال المكالمات</button></div>';
+
+    var lines = ['تحميل تعريفات الشبكة…', 'الاتصال بسيرفر الشركة…', 'تحميل برنامج خدمة العملاء…', 'جاهز.'];
+    var i = 0;
+    var tick = setInterval(function () {
+      var el = $('e-l' + Math.min(3, i + 1));
+      if (el) el.textContent = lines[i];
+      C.Sound.click();
+      i++;
+      if (i >= 3) {
+        clearInterval(tick);
+        setTimeout(function () {
+          $('e-login').style.display = 'block';
+          var ub = $('e-loginbtn');
+          if (ub) ub.onclick = function () { doLogin(); };
+        }, 500);
+      }
+    }, 700);
+
+    function doLogin() {
+      var u = ($('e-user').value || '').trim();
+      var p = ($('e-pass').value || '').trim();
+      var err = $('e-err');
+      if (!u || !p) { err.textContent = 'اكتب المستخدم والباسورد'; return; }
+      if (u !== S().empId) { C.Sound.error(); err.textContent = 'رقم الموظف مش مظبوط'; return; }
+      if (p.length < 4) { C.Sound.error(); err.textContent = 'الباسورد قصير'; return; }
+      C.Sound.success();
+      S().crmLogged = true; G.save();
+      $('e-login').style.display = 'none';
+      $('e-ready').style.display = 'block';
+      $('e-start').onclick = function () { C.Sound.click(); C.Call.startShift(); };
+    }
+  };
+})(window.CCT);
