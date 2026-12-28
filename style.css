@@ -864,3 +864,15 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #office-scene .monitor,#office-scene .phone,#office-scene .colleague,#office-scene .supervisor,#office-card,
 #office-scene .wallboard,#office-scene .kb,#office-scene .mug,#office-scene .headset,#office-scene .chair,
 #office-scene .lamp,#office-scene .plant{pointer-events:auto;cursor:pointer}
+
+/* title screen artwork fixes */
+.tb{fill:#16243a}
+.tw{fill:#3a6f9e}
+.tpave{fill:#0d1728}
+.ddesk{fill:#1b3050}.dleg{fill:#152540}
+.dhead{fill:#0d1a2c}.dbody{fill:#0d1a2c}
+.dband{fill:none;stroke:#25e0b0;stroke-width:2.5;stroke-linecap:round}
+.dmic{fill:#25e0b0}
+.dmon{fill:#12233c;stroke:#2f5c86;stroke-width:1.5}
+.dstand{fill:#2f5c86}
+.logotext{white-space:nowrap;letter-spacing:0}

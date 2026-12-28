@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <div id="app">
@@ -21,39 +21,45 @@
       <svg class="tsvg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#0e1a2e"/><stop offset="0.55" stop-color="#132540"/><stop offset="1" stop-color="#0a1220"/>
+            <stop offset="0" stop-color="#0b1526"/><stop offset="0.6" stop-color="#122441"/><stop offset="1" stop-color="#0a1220"/>
           </linearGradient>
-          <radialGradient id="nglow" cx="0.5" cy="0.9" r="0.6">
-            <stop offset="0" stop-color="#25e0b0" stop-opacity="0.35"/><stop offset="1" stop-color="#25e0b0" stop-opacity="0"/>
+          <radialGradient id="nglow" cx="0.5" cy="0.78" r="0.55">
+            <stop offset="0" stop-color="#25e0b0" stop-opacity="0.22"/><stop offset="1" stop-color="#25e0b0" stop-opacity="0"/>
           </radialGradient>
         </defs>
         <rect width="360" height="260" fill="url(#nsky)"/>
-        <g class="cityline">
-          <rect x="0" y="150" width="46" height="110" class="tcity"/>
-          <rect x="50" y="120" width="38" height="140" class="tcity"/>
-          <rect x="92" y="160" width="34" height="100" class="tcity"/>
-          <rect x="234" y="128" width="42" height="132" class="tcity"/>
-          <rect x="280" y="158" width="36" height="102" class="tcity"/>
-          <rect x="320" y="138" width="40" height="122" class="tcity"/>
+        <g class="sky">
+          <rect x="4" y="150" width="34" height="90" class="tb"/><rect x="42" y="122" width="28" height="118" class="tb"/>
+          <rect x="74" y="164" width="24" height="76" class="tb"/><rect x="102" y="138" width="32" height="102" class="tb"/>
+          <rect x="228" y="132" width="30" height="108" class="tb"/><rect x="262" y="158" width="26" height="82" class="tb"/>
+          <rect x="292" y="118" width="34" height="122" class="tb"/><rect x="330" y="150" width="26" height="90" class="tb"/>
         </g>
-        <g class="wins">
-          <rect x="6" y="162" width="8" height="10" class="tw"/><rect x="22" y="162" width="8" height="10" class="tw"/>
-          <rect x="58" y="132" width="8" height="10" class="tw"/><rect x="74" y="150" width="8" height="10" class="tw"/>
-          <rect x="242" y="140" width="8" height="10" class="tw"/><rect x="258" y="164" width="8" height="10" class="tw"/>
-          <rect x="330" y="150" width="8" height="10" class="tw"/>
+        <g class="win-grid">
+          <rect x="9" y="158" width="6" height="8" class="tw"/><rect x="20" y="158" width="6" height="8" class="tw"/><rect x="9" y="172" width="6" height="8" class="tw"/>
+          <rect x="47" y="130" width="6" height="8" class="tw"/><rect x="58" y="130" width="6" height="8" class="tw"/><rect x="47" y="146" width="6" height="8" class="tw"/><rect x="58" y="162" width="6" height="8" class="tw"/>
+          <rect x="79" y="172" width="6" height="8" class="tw"/><rect x="88" y="172" width="6" height="8" class="tw"/>
+          <rect x="107" y="146" width="6" height="8" class="tw"/><rect x="118" y="146" width="6" height="8" class="tw"/><rect x="107" y="162" width="6" height="8" class="tw"/><rect x="118" y="178" width="6" height="8" class="tw"/>
+          <rect x="233" y="140" width="6" height="8" class="tw"/><rect x="244" y="140" width="6" height="8" class="tw"/><rect x="233" y="156" width="6" height="8" class="tw"/>
+          <rect x="267" y="166" width="6" height="8" class="tw"/><rect x="278" y="166" width="6" height="8" class="tw"/>
+          <rect x="297" y="126" width="6" height="8" class="tw"/><rect x="308" y="126" width="6" height="8" class="tw"/><rect x="297" y="142" width="6" height="8" class="tw"/><rect x="308" y="158" width="6" height="8" class="tw"/>
+          <rect x="335" y="158" width="6" height="8" class="tw"/><rect x="346" y="158" width="6" height="8" class="tw"/>
         </g>
         <rect x="0" y="238" width="360" height="22" class="tpave"/>
         <rect width="360" height="260" fill="url(#nglow)"/>
-        <g class="tsilhouette">
-          <circle cx="180" cy="196" r="9"/>
-          <rect x="169" y="205" width="22" height="30" rx="8"/>
-          <path d="M180 186 a14 14 0 0 1 14 14" class="tarc"/>
-          <rect x="191" y="196" width="5" height="10" rx="2.5" class="thead"/>
+        <g class="deskfig">
+          <rect x="132" y="206" width="96" height="8" rx="3" class="ddesk"/>
+          <rect x="146" y="214" width="6" height="24" class="dleg"/><rect x="208" y="214" width="6" height="24" class="dleg"/>
+          <circle cx="180" cy="176" r="10" class="dhead"/>
+          <path d="M170 176 a10 10 0 0 1 20 0" class="dband"/>
+          <rect x="168" y="186" width="24" height="22" rx="9" class="dbody"/>
+          <rect x="196" y="176" width="5" height="9" rx="2.5" class="dmic"/>
+          <rect x="156" y="196" width="48" height="12" rx="4" class="dmon"/>
+          <rect x="176" y="206" width="8" height="4" class="dstand"/>
         </g>
       </svg>
       <div class="logo">
         <div class="logomark"><i></i></div>
-        <div class="logotext">الكول<span>سنتر</span></div>
+        <div class="logotext">الكول سنتر</div>
       </div>
     </div>
     <div class="startbar">
@@ -270,19 +276,19 @@
   <div id="toast" class="toast"></div>
   <div id="modal" class="modal"><div class="modal-box" id="modal-box"></div></div>
 </div>
-<script src="data.js?v=34"></script>
-<script src="brain.js?v=34"></script>
+<script src="data.js?v=36"></script>
+<script src="brain.js?v=36"></script>
 <script src="voice.js"></script>
 <script src="sound.js"></script>
 <script src="account.js"></script>
-<script src="desktop.js?v=34"></script>
-<script src="entry.js?v=32"></script>
-<script src="game.js?v=34"></script>
-<script src="call.js?v=34"></script>
-<script src="team.js?v=18"></script>
-<script src="qa.js?v=28"></script>
+<script src="desktop.js?v=36"></script>
+<script src="entry.js?v=34"></script>
+<script src="game.js?v=36"></script>
+<script src="call.js?v=36"></script>
+<script src="team.js?v=20"></script>
+<script src="qa.js?v=30"></script>
 <script src="career.js"></script>
-  <script src="orient.js?v=32"></script>
+  <script src="orient.js?v=34"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

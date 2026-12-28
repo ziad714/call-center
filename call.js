@@ -171,37 +171,32 @@ window.CCT = window.CCT || {};
   C.renderOfficeLive = renderOfficeLive;
 
 
-  // everything drawn in the room does something (delegated, so overlays can't swallow the tap)
+  // the room is one drawn picture: taps are mapped by position inside it,
+  // so no overlay or stacking quirk can swallow them
   function wireScene() {
     var sc = $('office-scene');
     if (!sc) return;
+    sc.style.cursor = 'pointer';
     sc.onclick = function (e) {
-      var t = e.target;
-      var hit = t.closest ? t.closest('.monitor,.phone,.colleague,.supervisor,#office-card,.wallboard,.kb,.mug,.headset,.plant,.chair,.lamp') : null;
-      if (!hit) return;
-      var k = hit.id === 'office-card' ? 'card'
-        : hit.classList.contains('monitor') ? 'monitor'
-        : hit.classList.contains('phone') ? 'phone'
-        : hit.classList.contains('colleague') ? 'colleague'
-        : hit.classList.contains('supervisor') ? 'supervisor'
-        : hit.classList.contains('wallboard') ? 'wallboard'
-        : hit.classList.contains('kb') ? 'kb'
-        : hit.classList.contains('headset') ? 'headset'
-        : hit.classList.contains('mug') ? 'mug'
-        : hit.classList.contains('chair') ? 'chair'
-        : hit.classList.contains('lamp') ? 'lamp'
-        : hit.classList.contains('plant') ? 'plant' : '';
+      var r = sc.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var x = (e.clientX - r.left) / r.width;   // 0..1 from the left
+      var y = (e.clientY - r.top) / r.height;   // 0..1 from the top
+      var act = null;
+      if (x > 0.72 && y > 0.45) act = 'card';
+      else if (x > 0.33 && x < 0.68 && y > 0.18 && y < 0.82) act = 'monitor';
+      else if (x < 0.28 && y > 0.55) act = 'phone';
+      else if (x < 0.34 && y <= 0.55) act = 'colleague';
+      else if (x > 0.66 && y <= 0.45) act = 'supervisor';
+      else if (y < 0.2) act = 'wallboard';
+      else act = 'monitor';
       if (C.Sound && C.Sound.click) C.Sound.click();
-      if (k === 'monitor' || k === 'kb' || k === 'card') { C.Desk.open('crm'); return; }
-      if (k === 'phone') { if (!(S.shift || {}).onBreak) Call.take(); return; }
-      if (k === 'colleague') { if (C.Team) C.Team.open(); return; }
-      if (k === 'supervisor') { supMsg('المشرف: ركّز على الطابور والأهداف.', ''); renderOfficeLive(); return; }
-      if (k === 'wallboard') { C.Desk.open('targets'); return; }
-      if (k === 'headset') { G.toast('الهيدست متوصل. المايك من زرار المايك في المكالمة.'); return; }
-      if (k === 'mug') { G.toast('قهوة. محتاجها.'); return; }
-      if (k === 'chair') { G.toast('الكرسي مظبوط على طول الشيفت.'); return; }
-      if (k === 'lamp') { G.toast('النور شغال.'); return; }
-      if (k === 'plant') { G.toast('الزرعة دي شافت شيفتات كتير.'); return; }
+      if (act === 'monitor') { C.Desk.open('crm'); return; }
+      if (act === 'card') { C.Desk.open('crm'); return; }
+      if (act === 'phone') { if (!(S.shift || {}).onBreak) Call.take(); return; }
+      if (act === 'colleague') { if (C.Team) C.Team.open(); return; }
+      if (act === 'supervisor') { supMsg('المشرف: ركّز على الطابور والأهداف.', ''); renderOfficeLive(); return; }
+      if (act === 'wallboard') { C.Desk.open('targets'); return; }
     };
   }
 

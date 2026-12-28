@@ -42,9 +42,10 @@ window.CCT = window.CCT || {};
     el = el || document.querySelector('.screen.active');
     if (!el) return;
     el.style.zoom = ''; el.style.overflowY = '';
+    var noZoom = el.id === 'scr-office' || el.id === 'scr-call';
     requestAnimationFrame(function () {
       var avail = el.clientHeight, need = el.scrollHeight;
-      if (need > avail + 2 && avail > 0) {
+      if (!noZoom && need > avail + 2 && avail > 0) {
         var z = avail / need;
         if (z >= 0.82) el.style.zoom = z.toFixed(3);
         requestAnimationFrame(function () {
